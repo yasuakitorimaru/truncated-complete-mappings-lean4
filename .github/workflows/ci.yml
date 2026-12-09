@@ -1,0 +1,37 @@
+name: Lean 4 & Z3 Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build and verify all Lean 4 proofs (zero sorryAx)
+        run: |
+          lake build 2>&1 | tee build.log
+          grep -q "TruncatedCompleteMappings.xor_complete_mapping_iff' depends on axioms: \[propext, Classical.choice, Quot.sound\]" build.log
+          grep -q "TruncatedCompleteMappings.buildMatchedPairs_spec' depends on axioms: \[propext, Classical.choice, Quot.sound\]" build.log
+          grep -q "TruncatedCompleteMappings.base3_divisible_by_three' depends on axioms: \[propext, Classical.choice, Quot.sound\]" build.log
+          grep -q "TruncatedCompleteMappings.base3_phase_transition_bound' depends on axioms: \[propext, Classical.choice, Quot.sound\]" build.log
+          ! grep -q "sorryAx" build.log
+
+      - name: Run executable Lean 4 demo
+        run: lake env lean examples/VerifyDemo.lean
+
+      - name: Install Z3 and reproduce experimental sweep
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y z3
+          python3 experiments/explore.py
