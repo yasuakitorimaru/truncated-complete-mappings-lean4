@@ -1,5 +1,7 @@
 # Truncated Complete Mappings in Carryless Arithmetic (Lean 4)
 
+[![Lean 4 & Z3 Verification](https://github.com/yasuakitorimaru/truncated-complete-mappings-lean4/actions/workflows/ci.yml/badge.svg)](https://github.com/yasuakitorimaru/truncated-complete-mappings-lean4/actions/workflows/ci.yml)
+
 Z3 による計算機実験で未整理の性質を探索し、予想の立案から純粋な Lean 4（外部ライブラリなし、`sorry` ゼロ）での機械検証までを一貫して完了したケーススタディのリポジトリである。
 
 LLM に探索と証明の骨格を出させ、正しさの採否を Lean 4 カーネルの機械検証に委ねる手順を、初等組合せ論の具体的な題材で実証している。
